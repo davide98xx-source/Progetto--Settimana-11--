@@ -353,6 +353,26 @@ a { color: inherit; text-decoration: none; }
 }
 .sort-select option { background: var(--panel-2); color: var(--text); }
 
+/* ---------- Pagina Artista ---------- */
+.song-artist a:hover { color: var(--text); text-decoration: underline; }
+
+.artist-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.artist-avatar {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.artist-label { font-size: 0.85rem; font-weight: 600; }
+.artist-name { font-size: 2.6rem; font-weight: 800; margin: 0; }
+
 /* ---------- Responsive: sotto i 936px ---------- */
 @media (max-width: 935px) {
   .app-shell {

@@ -1,9 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import { toggleLike } from "../redux/slices/likedSlice";
 
 const SongCard = ({ song, isActive = false, onPlay }) => {
   const dispatch = useDispatch();
-  const isLiked = useSelector((state) => state.liked.items.some((s) => s.id === song.id));
+  const isLiked = useSelector((state) =>
+    state.liked.items.some((s) => s.id === song.id),
+  );
 
   const handleLike = (e) => {
     e.stopPropagation(); // il click sul cuore non deve far partire il brano
@@ -24,8 +27,17 @@ const SongCard = ({ song, isActive = false, onPlay }) => {
       <div className="song-cover">
         <img src={song.album.cover_medium} alt={song.album.title} />
       </div>
-      <div className="song-title" title={song.title}>{song.title}</div>
-      <div className="song-artist">{song.artist.name}</div>
+      <div className="song-title" title={song.title}>
+        {song.title}
+      </div>
+      <div className="song-artist">
+        <Link
+          to={`/artista/${encodeURIComponent(song.artist.name)}`}
+          onClick={(e) => e.stopPropagation()} // il click sul link non deve far partire il brano
+        >
+          {song.artist.name}
+        </Link>
+      </div>
 
       <button
         type="button"
