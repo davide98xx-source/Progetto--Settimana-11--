@@ -1,4 +1,4 @@
-const KEYS = ["recent"];
+const KEYS = ["recent", "liked"];
 
 export const loadState = () => {
   const preloadedState = {};

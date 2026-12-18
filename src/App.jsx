@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Liked from "./pages/Liked";
 import NotFound from "./pages/NotFound";
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/preferiti" element={<Liked />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

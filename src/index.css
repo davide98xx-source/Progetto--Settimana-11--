@@ -288,6 +288,44 @@ a { color: inherit; text-decoration: none; }
 .mute-btn:hover { color: var(--text); }
 .mute-btn.muted { color: var(--text); }
 
+/* ---------- Cuore dei preferiti ---------- */
+.song-card { position: relative; }
+
+/* lascia spazio al cuore in basso a destra */
+.song-card .song-artist {
+  padding-right: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.like-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  line-height: 1;
+  font-size: 1.15rem;
+  color: var(--muted);
+  transition: color 0.2s, transform 0.15s;
+}
+.like-btn:hover { color: var(--text); transform: scale(1.15); }
+.like-btn.liked,
+.like-btn.liked:hover { color: var(--green); }
+
+/* ---------- Pagina Preferiti ---------- */
+.liked-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.liked-meta { color: var(--muted); }
+.liked-actions { display: flex; gap: 10px; margin-left: auto; }
+
 /* ---------- Responsive: sotto i 936px ---------- */
 @media (max-width: 935px) {
   .app-shell {
