@@ -6,8 +6,10 @@ import {
   togglePlay,
   setPlaying,
   toggleRepeat,
+  toggleShuffle,
   setVolume,
   selectCurrentSong,
+  getRandomNextIndex,
 } from "../redux/slices/playerSlice";
 
 const formatTime = (seconds) => {
@@ -19,14 +21,17 @@ const Player = () => {
   const dispatch = useDispatch();
   const audioRef = useRef(null);
 
-  const { queue, index, isPlaying, repeat, volume } = useSelector((state) => state.player);
+  const { queue, index, played, isPlaying, repeat, shuffle, volume } = useSelector(
+    (state) => state.player,
+  );
   const song = useSelector(selectCurrentSong);
 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(30);
   const [isMuted, setIsMuted] = useState(false);
 
-  const hasNext = index < queue.length - 1;
+  // in casuale c'è un "successivo" finché restano brani non ancora riprodotti
+  const hasNext = shuffle ? played.length < queue.length : index < queue.length - 1;
 
   // play/pausa: si riallinea l'elemento <audio> allo stato di Redux
   useEffect(() => {
@@ -53,11 +58,21 @@ const Player = () => {
   }, [volume, isMuted]);
 
   const handleNext = () => {
-    if (hasNext) dispatch(playQueue({ queue, index: index + 1 }));
+    if (!hasNext) return;
+
+    if (shuffle) {
+      const nextIndex = getRandomNextIndex({ queue, played });
+      dispatch(playQueue({ queue, index: nextIndex, history: "push" }));
+    } else {
+      dispatch(playQueue({ queue, index: index + 1 }));
+    }
   };
 
   const handlePrev = () => {
-    if (index > 0) {
+    if (shuffle && played.length > 1) {
+      // torna al brano ascoltato prima di questo
+      dispatch(playQueue({ queue, index: played[played.length - 2], history: "pop" }));
+    } else if (!shuffle && index > 0) {
       dispatch(playQueue({ queue, index: index - 1 }));
     } else if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -123,7 +138,11 @@ const Player = () => {
 
       <div className="player-center">
         <div className="player-controls">
-          <button title="Casuale (in arrivo)" disabled>
+          <button
+            className={shuffle ? "active" : ""}
+            onClick={() => dispatch(toggleShuffle())}
+            title={shuffle ? "Disattiva casuale" : "Riproduzione casuale"}
+          >
             <i className="bi bi-shuffle"></i>
           </button>
           <button onClick={handlePrev} disabled={!song} title="Precedente">
