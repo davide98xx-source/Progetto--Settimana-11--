@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Badge } from "react-bootstrap";
 import SearchForm from "./SearchForm";
+import ThemeToggle from "./ThemeToggle";
 
 const MobileBar = () => {
   const likedCount = useSelector((state) => state.liked.items.length);
@@ -17,6 +18,7 @@ const MobileBar = () => {
           <NavLink to="/preferiti" className="side-link">
             Preferiti <Badge pill bg="success">{likedCount}</Badge>
           </NavLink>
+          <ThemeToggle />
         </nav>
       </div>
       <SearchForm />

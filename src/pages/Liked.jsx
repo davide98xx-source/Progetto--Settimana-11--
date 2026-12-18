@@ -27,7 +27,8 @@ const Liked = () => {
         {count > 0 && (
           <>
             <span className="liked-meta">
-              {count} {count === 1 ? "brano" : "brani"} · {formatTotal(totalSeconds)}
+              {count} {count === 1 ? "brano" : "brani"} ·{" "}
+              {formatTotal(totalSeconds)}
             </span>
             <div className="liked-actions">
               <Button
@@ -38,7 +39,7 @@ const Liked = () => {
                 <i className="bi bi-play-fill"></i> Riproduci tutti
               </Button>
               <Button
-                variant="outline-light"
+                variant="outline-secondary"
                 className="rounded-pill px-4"
                 onClick={() => dispatch(clearLiked())}
               >
@@ -51,7 +52,8 @@ const Liked = () => {
 
       {count === 0 ? (
         <p className="text-secondary">
-          Non hai ancora preferiti. Clicca il cuore su un brano per aggiungerlo qui.
+          Non hai ancora preferiti. Clicca il cuore su un brano per aggiungerlo
+          qui.
         </p>
       ) : (
         <div className="song-grid">

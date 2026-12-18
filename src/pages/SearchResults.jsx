@@ -11,10 +11,22 @@ const compareText = (a, b) => a.localeCompare(b, "it", { sensitivity: "base" });
 // "compare: null" = ordine originale dell'API (rilevanza)
 const SORT_OPTIONS = {
   relevance: { label: "Rilevanza", compare: null },
-  title: { label: "Titolo (A-Z)", compare: (a, b) => compareText(a.title, b.title) },
-  artist: { label: "Artista (A-Z)", compare: (a, b) => compareText(a.artist.name, b.artist.name) },
-  shortest: { label: "Durata: dalla più breve", compare: (a, b) => a.duration - b.duration },
-  longest: { label: "Durata: dalla più lunga", compare: (a, b) => b.duration - a.duration },
+  title: {
+    label: "Titolo (A-Z)",
+    compare: (a, b) => compareText(a.title, b.title),
+  },
+  artist: {
+    label: "Artista (A-Z)",
+    compare: (a, b) => compareText(a.artist.name, b.artist.name),
+  },
+  shortest: {
+    label: "Durata: dalla più breve",
+    compare: (a, b) => a.duration - b.duration,
+  },
+  longest: {
+    label: "Durata: dalla più lunga",
+    compare: (a, b) => b.duration - a.duration,
+  },
 };
 
 const SearchResults = () => {
@@ -29,7 +41,9 @@ const SearchResults = () => {
   // avvia la ricerca; il cleanup annulla quella precedente (cambio di q o uscita dalla pagina)
   useEffect(() => {
     if (!q) return;
-    const request = dispatch(searchSongs({ key: "search", query: q, force: true }));
+    const request = dispatch(
+      searchSongs({ key: "search", query: q, force: true }),
+    );
     return () => request.abort();
   }, [dispatch, q]);
 
@@ -61,7 +75,6 @@ const SearchResults = () => {
 
         {status === "succeeded" && sorted.length > 0 && (
           <Form.Select
-            data-bs-theme="dark"
             className="sort-select"
             aria-label="Ordina i risultati"
             value={sortBy}
@@ -79,7 +92,9 @@ const SearchResults = () => {
       {status === "loading" && <Spinner animation="border" variant="success" />}
 
       {status === "failed" && (
-        <Alert variant="danger">Impossibile completare la ricerca: {section.error}</Alert>
+        <Alert variant="danger">
+          Impossibile completare la ricerca: {section.error}
+        </Alert>
       )}
 
       {status === "succeeded" && sorted.length === 0 && (

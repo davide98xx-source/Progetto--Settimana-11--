@@ -13,6 +13,9 @@ const SongCard = ({ song, isActive = false, onPlay }) => {
     dispatch(toggleLike(song));
   };
 
+  // i click sui link non devono far partire il brano
+  const stop = (e) => e.stopPropagation();
+
   return (
     <div
       className={`song-card${isActive ? " active" : ""}`}
@@ -31,11 +34,13 @@ const SongCard = ({ song, isActive = false, onPlay }) => {
         {song.title}
       </div>
       <div className="song-artist">
-        <Link
-          to={`/artista/${encodeURIComponent(song.artist.name)}`}
-          onClick={(e) => e.stopPropagation()} // il click sul link non deve far partire il brano
-        >
+        <Link to={`/artista/${encodeURIComponent(song.artist.name)}`} onClick={stop}>
           {song.artist.name}
+        </Link>
+      </div>
+      <div className="song-album">
+        <Link to={`/album/${song.album.id}`} onClick={stop} title={song.album.title}>
+          {song.album.title}
         </Link>
       </div>
 
