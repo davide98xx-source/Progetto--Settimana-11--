@@ -21,9 +21,8 @@ const Player = () => {
   const dispatch = useDispatch();
   const audioRef = useRef(null);
 
-  const { queue, index, played, isPlaying, repeat, shuffle, volume } = useSelector(
-    (state) => state.player,
-  );
+  const { queue, index, played, isPlaying, repeat, shuffle, volume } =
+    useSelector((state) => state.player);
   const song = useSelector(selectCurrentSong);
 
   const [currentTime, setCurrentTime] = useState(0);
@@ -31,7 +30,9 @@ const Player = () => {
   const [isMuted, setIsMuted] = useState(false);
 
   // in casuale c'è un "successivo" finché restano brani non ancora riprodotti
-  const hasNext = shuffle ? played.length < queue.length : index < queue.length - 1;
+  const hasNext = shuffle
+    ? played.length < queue.length
+    : index < queue.length - 1;
 
   // play/pausa: si riallinea l'elemento <audio> allo stato di Redux
   useEffect(() => {
@@ -71,7 +72,9 @@ const Player = () => {
   const handlePrev = () => {
     if (shuffle && played.length > 1) {
       // torna al brano ascoltato prima di questo
-      dispatch(playQueue({ queue, index: played[played.length - 2], history: "pop" }));
+      dispatch(
+        playQueue({ queue, index: played[played.length - 2], history: "pop" }),
+      );
     } else if (!shuffle && index > 0) {
       dispatch(playQueue({ queue, index: index - 1 }));
     } else if (audioRef.current) {
@@ -131,8 +134,12 @@ const Player = () => {
           {song && <img src={song.album.cover_medium} alt={song.album.title} />}
         </div>
         <div className="player-info">
-          <div className="player-title">{song ? song.title : "Nessun brano"}</div>
-          <div className="player-artist">{song ? song.artist.name : "Seleziona un brano"}</div>
+          <div className="player-title">
+            {song ? song.title : "Nessun brano"}
+          </div>
+          <div className="player-artist">
+            {song ? song.artist.name : "Seleziona un brano"}
+          </div>
         </div>
       </div>
 
@@ -148,8 +155,14 @@ const Player = () => {
           <button onClick={handlePrev} disabled={!song} title="Precedente">
             <i className="bi bi-skip-start-fill"></i>
           </button>
-          <button className="play-btn" onClick={() => dispatch(togglePlay())} disabled={!song}>
-            <i className={`bi ${isPlaying ? "bi-pause-fill" : "bi-play-fill"}`}></i>
+          <button
+            className="play-btn"
+            onClick={() => dispatch(togglePlay())}
+            disabled={!song}
+          >
+            <i
+              className={`bi ${isPlaying ? "bi-pause-fill" : "bi-play-fill"}`}
+            ></i>
           </button>
           <button onClick={handleNext} disabled={!hasNext} title="Successivo">
             <i className="bi bi-skip-end-fill"></i>
@@ -166,7 +179,10 @@ const Player = () => {
         <div className="player-progress">
           <span>{formatTime(currentTime)}</span>
           <div className="progress-bar-custom" onClick={handleSeek}>
-            <div className="progress-fill" style={{ width: `${progress}%` }}></div>
+            <div
+              className="progress-fill"
+              style={{ width: `${progress}%` }}
+            ></div>
           </div>
           <span>{formatTime(duration)}</span>
         </div>
