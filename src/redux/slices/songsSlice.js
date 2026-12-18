@@ -3,17 +3,20 @@ import { searchTracks } from "../../api/deezer";
 
 export const searchSongs = createAsyncThunk(
   "songs/searchSongs",
-  async ({ key, query }, { rejectWithValue }) => {
+  async ({ key, query }, { rejectWithValue, signal }) => {
     try {
-      const items = await searchTracks(query);
-      return { key, items };
+      // il signal permette di annullare davvero la richiesta di rete (promise.abort())
+      const items = await searchTracks(query, signal);
+      return { key, query, items };
     } catch (error) {
       return rejectWithValue({ key, message: error.message });
     }
   },
   {
-    // evita doppie chiamate (es. StrictMode) se la sezione è già caricata o in caricamento
-    condition: ({ key }, { getState }) => {
+    // le sezioni della Home non si ricaricano se hanno già i dati;
+    // con force: true (pagina dei risultati) la ricerca parte sempre
+    condition: ({ key, force = false }, { getState }) => {
+      if (force) return true;
       const status = getState().songs.sections[key]?.status;
       return status !== "loading" && status !== "succeeded";
     },
@@ -27,19 +30,22 @@ const songsSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(searchSongs.pending, (state, action) => {
-        const { key } = action.meta.arg;
-        state.sections[key] = { items: [], status: "loading", error: null };
+        const { key, query } = action.meta.arg;
+        state.sections[key] = { items: [], status: "loading", error: null, query };
       })
       .addCase(searchSongs.fulfilled, (state, action) => {
-        const { key, items } = action.payload;
-        state.sections[key] = { items, status: "succeeded", error: null };
+        const { key, query, items } = action.payload;
+        state.sections[key] = { items, status: "succeeded", error: null, query };
       })
       .addCase(searchSongs.rejected, (state, action) => {
-        const { key } = action.meta.arg;
+        // una richiesta annullata di proposito non è un errore: lo stato lo gestisce la nuova richiesta
+        if (action.meta.aborted) return;
+        const { key, query } = action.meta.arg;
         state.sections[key] = {
           items: [],
           status: "failed",
           error: action.payload?.message ?? "Errore sconosciuto",
+          query,
         };
       });
   },

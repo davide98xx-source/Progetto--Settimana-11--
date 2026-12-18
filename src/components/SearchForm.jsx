@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { Form, InputGroup, Spinner } from "react-bootstrap";
 import { searchTracks } from "../api/deezer";
 import { playQueue } from "../redux/slices/playerSlice";
@@ -10,6 +11,7 @@ const MAX_SUGGESTIONS = 8;
 
 const SearchForm = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const containerRef = useRef(null);
 
   const [query, setQuery] = useState("");
@@ -77,9 +79,12 @@ const SearchForm = () => {
   };
 
   const handleSubmit = (e) => {
-    e.preventDefault();
-    // la navigazione verso /search?q=... la colleghiamo al prossimo step
-  };
+  e.preventDefault();
+  const text = query.trim();
+  if (!text) return;
+  setOpen(false);
+  navigate(`/search?q=${encodeURIComponent(text)}`);
+};
 
   return (
     <Form onSubmit={handleSubmit} className="search-form" ref={containerRef}>
