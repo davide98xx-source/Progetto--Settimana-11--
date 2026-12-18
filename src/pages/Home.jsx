@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, Spinner } from "react-bootstrap";
 import { searchSongs } from "../redux/slices/songsSlice";
+import { playQueue, selectCurrentSong } from "../redux/slices/playerSlice";
 import SongCard from "../components/SongCard";
 
 const CATEGORIES = [
@@ -13,6 +14,8 @@ const CATEGORIES = [
 const Home = () => {
   const dispatch = useDispatch();
   const sections = useSelector((state) => state.songs.sections);
+  const recent = useSelector((state) => state.recent.items);
+  const currentId = useSelector(selectCurrentSong)?.id;
 
   useEffect(() => {
     CATEGORIES.forEach(({ key, query }) => {
@@ -20,10 +23,32 @@ const Home = () => {
     });
   }, [dispatch]);
 
+  // la coda è la lista da cui parte il brano
+  const handlePlay = (queue, index) => dispatch(playQueue({ queue, index }));
+
   return (
     <>
+      <section>
+        <h2 className="section-title">Ascoltati di recente</h2>
+        {recent.length === 0 ? (
+          <p className="text-secondary">Clicca un brano per ascoltarlo: comparirà qui.</p>
+        ) : (
+          <div className="song-grid">
+            {recent.map((song, i) => (
+              <SongCard
+                key={song.id}
+                song={song}
+                isActive={song.id === currentId}
+                onPlay={() => handlePlay(recent, i)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
       {CATEGORIES.map(({ key, title }) => {
         const section = sections[key];
+        const items = section?.items.slice(0, 8) ?? [];
 
         return (
           <section key={key}>
@@ -37,8 +62,13 @@ const Home = () => {
 
             {section?.status === "succeeded" && (
               <div className="song-grid">
-                {section.items.slice(0, 8).map((song) => (
-                  <SongCard key={song.id} song={song} />
+                {items.map((song, i) => (
+                  <SongCard
+                    key={song.id}
+                    song={song}
+                    isActive={song.id === currentId}
+                    onPlay={() => handlePlay(items, i)}
+                  />
                 ))}
               </div>
             )}

@@ -1,5 +1,13 @@
-const SongCard = ({ song }) => (
-  <div className="song-card">
+const SongCard = ({ song, isActive = false, onPlay }) => (
+  <div
+    className={`song-card${isActive ? " active" : ""}`}
+    onClick={onPlay}
+    role="button"
+    tabIndex={0}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") onPlay?.();
+    }}
+  >
     <div className="song-cover">
       <img src={song.album.cover_medium} alt={song.album.title} />
     </div>
